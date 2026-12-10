@@ -243,6 +243,10 @@ def translate_sql(sql):
             return seg
         s = re.sub(r"(?i)\b\w+\s+TEXT[^,)]*?\s+(?:UNIQUE|PRIMARY\s+KEY)\b", _inline_key, s)
     s = _quote_reserved(s)
+    # SQLite ON CONFLICT(col) DO UPDATE SET ... -> MySQL ON DUPLICATE KEY UPDATE ...
+    # (Fees save me save_due() isi ko use karta hai. _quote_reserved ke BAAD isliye,
+    #  taaki KEY shabd backtick me na jaye - warna 'ON DUPLICATE `key` UPDATE' ban jata.)
+    s = re.sub(r"(?i)\s+ON\s+CONFLICT\s*\([^)]*\)\s+DO\s+UPDATE\s+SET\s+", " ON DUPLICATE KEY UPDATE ", s)
     s = _replace_placeholders(s)
     return s
 
